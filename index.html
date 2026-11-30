@@ -139,6 +139,8 @@ async function openFile(path){const c0=urlCache[path];if(c0&&c0.t>Date.now()&&!i
   if(isImg(path))modal(`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Foto</b><span class="row"><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Abrir em tela cheia</a><button class="sm" data-close>Fechar</button></span></div><img class="big" src="${esc(u)}" alt="">`);
   else modal(`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Documento (PDF)</b><button class="sm" data-close>Fechar</button></div><p class="sub">Toque no botão para abrir o arquivo.</p><a class="btn pri" style="display:inline-flex;text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener">Abrir documento</a>`)}
 document.addEventListener('click',async e=>{if(!Client.me||Admin.on)return;const me=Client.me,k=Client.k;
+  if(e.target.closest('[data-dadosedit]')){confForm(me);return}
+  if(e.target.closest('[data-dadosok]')){const b=e.target.closest('[data-dadosok]');b.disabled=true;const{error}=await sb.rpc('client_confirm_dados',{p:{}});if(error){b.disabled=false;return toast('Erro: '+error.message)}const{data}=await sb.from('clients').select('*').eq('id',me.id).maybeSingle();if(data)Client.me=data;toast('Obrigado! Seus dados foram confirmados.');Client.render();return}
   if(e.target.closest('[data-perfil]')){modal(`<form id="pf"><h2>Seus dados para o contrato</h2><div class="grid">
     <label>Nacionalidade<input name="nacionalidade" value="${esc(me.nacionalidade||'Brasileira')}" lang="pt-BR" autocapitalize="words" required></label>
     <label>Estado civil<select name="estado_civil" required><option value="">— escolha —</option>${ESTCIV.map(x=>`<option ${me.estado_civil===x?'selected':''}>${x}</option>`).join('')}</select></label>
@@ -337,6 +339,15 @@ async function gerarPDF(d,arquivo){const J=await loadJsPDF();const doc=new J({un
 const kvHtml=rows=>`<table>${rows.map(([k,v])=>`<tr><th style="width:42%">${esc(k)}</th><td>${v===BL||String(v).includes(BL)?`<span style="color:var(--red)">${esc(v)}</span>`:esc(v)}</td></tr>`).join('')}</table>`;
 const ESTCIV=['Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Separado(a)','Viúvo(a)'];
 const APPS=['Uber','99','inDrive','Vários apps','Particular','Outro'];
+const CONF_CAMPOS=[['nome','Nome completo'],['cpf','CPF'],['rg','RG (com órgão emissor)'],['nasc','Data de nascimento','date'],['nacionalidade','Nacionalidade'],['estado_civil','Estado civil','civ'],['profissao','Profissão'],['cnh','Nº da CNH'],['cnh_cat','Categoria da CNH'],['cnh_venc','Validade da CNH','date'],['endereco','Endereço (rua, número e bairro)'],['cidade','Cidade / UF'],['cep','CEP'],['tel','Telefone / WhatsApp'],['contato_emerg','Contato de emergência (nome, parentesco e telefone)']];
+const confVal=(me,c)=>{const v=me[c[0]];if(!v)return'';return c[2]==='date'?String(v).slice(0,10).split('-').reverse().join('/'):String(v)};
+function confForm(me){modal(`<form id="cff"><h2>Corrigir meus dados</h2><p class="sub" style="margin-top:0">Arrume o que estiver errado e toque em <b>Salvar e confirmar</b>.</p><div class="grid">${CONF_CAMPOS.map(c=>{const v=me[c[0]]||(c[0]==='nacionalidade'?'Brasileira':c[0]==='profissao'?'Motorista de aplicativo':'');const cls=/endereco|contato_emerg|nome/.test(c[0])?' class="full"':'';
+  if(c[2]==='civ')return`<label${cls}>${c[1]}<select name="${c[0]}" required><option value="">— escolha —</option>${ESTCIV.map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}</select></label>`;
+  if(c[2]==='date')return`<label${cls}>${c[1]}<input type="date" name="${c[0]}" value="${esc(String(v).slice(0,10))}" required></label>`;
+  return`<label${cls}>${c[1]}<input name="${c[0]}" value="${esc(v)}" ${c[0]==='cpf'||c[0]==='cep'||c[0]==='tel'||c[0]==='cnh'?'inputmode="numeric"':'autocapitalize="words"'} required></label>`}).join('')}</div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-close>Cancelar</button><button class="pri">Salvar e confirmar</button></div></form>`);
+ $('#cff').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,p={};for(const c of CONF_CAMPOS)p[c[0]]=f.elements[c[0]].value.trim();const b=f.querySelector('button.pri');b.disabled=true;
+  const{error}=await sb.rpc('client_confirm_dados',{p});if(error){b.disabled=false;return toast('Erro: '+error.message)}const{data}=await sb.from('clients').select('*').eq('id',me.id).maybeSingle();if(data)Client.me=data;closeModal();toast('Obrigado! Seus dados foram confirmados.');Client.render()}}
 
 /* ======================= CONTROLE DE KM ======================= */
 const LIM_KM=10000,REV_KM=10000;
@@ -353,14 +364,14 @@ const revAng=m=>`Revisão ${m.toLocaleString('pt-BR')} km`;
 const Client={me:null,ks:[],ups:[],
  async start(me){this.me=me;await this.load();this.sig=this.assin();this.render();askPushCliente();
   if(!this.timer){this.timer=setInterval(()=>this.poll(),60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this.poll()})}},
- assin(){return JSON.stringify([this.ks.map(k=>[k.id,k.etapa,k.status,k.valor]),this.ups.map(u=>[u.id,u.status])])},
+ assin(){return JSON.stringify([this.ks.map(k=>[k.id,k.etapa,k.status,k.valor]),this.ups.map(u=>[u.id,u.status]),this.me&&this.me.dados_status])},
  async poll(){if(!this.me||Admin.on||this.polling)return;this.polling=true;try{const antes=this.ups;await this.load();const s=this.assin();if(s!==this.sig){
    const mud=this.ups.filter(u=>{const a=antes.find(x=>x.id===u.id);return a&&a.status!==u.status});const k=this.k,kAnt=JSON.parse(this.sig)[0].find(x=>k&&x[0]===k.id);
    if(k&&k.etapa==='enviado'&&(!kAnt||kAnt[1]!=='enviado'))avisar('📄 Seu contrato está pronto','Confira os dados e baixe para assinar');
    else if(mud.length)avisar(mud.some(u=>u.status==='Recusado')?'⚠️ A UKA pediu para reenviar algo':'✅ A UKA aprovou seu envio',mud.map(u=>(TIPOS[u.tipo]||u.tipo)+(u.angulo?' · '+u.angulo:'')).join(', '));
    this.sig=s;if(!busy())this.render()}}catch(e){}finally{this.polling=false}},
- async load(){const[k,u]=await Promise.all([sb.from('contracts').select('*, cars(*)').eq('client_id',this.me.id).order('inicio',{ascending:false}),sb.from('uploads').select('*').eq('client_id',this.me.id).order('criado_em',{ascending:false}).limit(300)]);
-  this.ks=k.data||[];this.ups=u.data||[]},
+ async load(){const[k,u,mm]=await Promise.all([sb.from('contracts').select('*, cars(*)').eq('client_id',this.me.id).order('inicio',{ascending:false}),sb.from('uploads').select('*').eq('client_id',this.me.id).order('criado_em',{ascending:false}).limit(300),sb.from('clients').select('*').eq('id',this.me.id).maybeSingle()]);
+  this.ks=k.data||[];this.ups=u.data||[];if(mm&&mm.data)this.me=mm.data},
  get k(){return this.ks.find(x=>x.status==='Ativo')||this.ks[0]||null},
  async render(){const me=this.me,k=this.k,car=k&&k.cars,U=this.ups;
   const sig=await signed([...U.filter(u=>isImg(u.caminho)).slice(0,60).map(u=>u.caminho)]);
@@ -424,12 +435,18 @@ const Client={me:null,ks:[],ups:[],
      ${rUp?`<div class="note n-blue">Nota da oficina enviada em ${fdt(rUp.criado_em)} · ${stTag(rUp.status)}. A UKA vai confirmar.</div>`:`${rRec&&rRec.status==='Recusado'?`<div class="note n-red">A UKA não confirmou: ${esc(rRec.motivo||'envie de novo')}.</div>`:''}<ol style="padding-left:20px;margin:6px 0 10px"><li>Combine com a UKA o dia e a oficina.</li><li>Depois de levar, toque em <b>Já levei</b> e envie a foto da nota ou da ordem de serviço.</li></ol>
      <div class="row">${C.WHATSAPP?`<a class="btn" href="https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(`Olá! Sou ${me.nome}. O carro ${car&&car.placa?car.placa+' ':''}chegou na revisão dos ${KI.marco.toLocaleString('pt-BR')} km. Em qual oficina e quando posso levar?`)}" target="_blank" rel="noopener">Combinar a oficina</a>`:''}<label class="btn ok" style="position:relative">Já levei: enviar foto da nota<input type="file" accept="image/*,application/pdf" data-up="outro" data-ang="${esc(rAng)}" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>`}</section>`}
    kmCard+='';KI.pct=pct}
+  const confFalta=CONF_CAMPOS.filter(c=>!me[c[0]]);
+  const confCard=me.dados_status!=='conferir'?'':`<section class="card" id="conf" style="border:2px solid var(--blue)"><h2>📝 Confira seus dados</h2><p>Preenchemos seu cadastro com os documentos que você enviou. <b>Confira com atenção</b>: esses dados vão no seu contrato.</p>
+   <ul class="list">${CONF_CAMPOS.map(c=>{const v=confVal(me,c);return`<li><div style="flex:1;min-width:160px"><div class="sub">${c[1]}</div><b>${v?esc(v):'<span style="color:var(--red)">falta preencher</span>'}</b></div></li>`}).join('')}</ul>
+   ${confFalta.length?`<p class="sub" style="color:var(--red)">Falta preencher: ${esc(confFalta.map(c=>c[1]).join(', '))}.</p>`:''}
+   <div class="row" style="margin-top:10px">${confFalta.length?'':'<button class="pri" data-dadosok style="min-height:52px;font-size:17px">✅ Está tudo certo</button>'}<button class="${confFalta.length?'pri':''}" data-dadosedit style="min-height:52px">${confFalta.length?'✏️ Completar e confirmar':'✏️ Corrigir algo'}</button></div></section>`;
   try{if(navigator.setAppBadge){badge?navigator.setAppBadge(1):navigator.clearAppBadge()}}catch(e){}
   $('#app').innerHTML=`<h1>Olá, ${esc(me.nome.split(' ')[0])}!</h1>${notifBanner('Ative os avisos para lembrar do dia do pagamento, do odômetro e saber quando a UKA aprovar seus envios.')}
   ${payCard}
   ${kmCard}
   ${revCard}
   ${fimCard}
+  ${confCard}
   ${done?'':docsCard}
   ${espera}
   ${ctrCard&&!(ass&&ass.status==='Aprovado')?ctrCard:''}
