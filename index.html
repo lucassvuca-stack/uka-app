@@ -111,7 +111,7 @@ const VIST=[
  ['Avarias (arranhões e amassados)','Chegue perto de TODO arranhão, amassado, trinca ou peça quebrada. Se não tiver nenhum, fotografe o para-brisa.']];
 const ANGULOS=VIST.map(v=>v[0]);const ODO_ANG='Painel / odômetro';
 const stTag=s=>`<span class="tag ${s==='Aprovado'?'t-ok':s==='Recusado'?'t-red':'t-amb'}">${esc(s)}</span>`;
-const cicloSemana=k=>{if(!k||!k.inicio)return null;let d=new Date(k.inicio+'T12:00:00'),last=null,i=0;while(iso(d)<=TODAY&&i<2000){last=iso(d);d.setDate(d.getDate()+7);i++}return last};
+const cicloSemana=k=>{if(!k||!k.inicio)return null;let d=new Date(k.inicio+'T12:00:00'),last=null,i=0;{const dw=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'].findIndex(x=>x.startsWith(String(k.dia_pagamento||'#').toLowerCase().slice(0,4)));if(dw>=0)while(d.getDay()!==dw)d.setDate(d.getDate()+1)}while(iso(d)<=TODAY&&i<2000){last=iso(d);d.setDate(d.getDate()+7);i++}return last};
 const diaAntes=s=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()-1);return iso(d)};
 const plate=p=>`<span class="plate"><i>BRASIL</i><b>${esc((p||'—').toUpperCase())}</b></span>`;
 
