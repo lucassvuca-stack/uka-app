@@ -298,6 +298,7 @@ function fLan(l,preTipo){const ed=!!l;l=l||{tipo:preTipo||'despesa',data:TODAY()
 
 function fEv(e,day){const ed=!!e;const d=e?new Date(e.inicio):new Date((day||selDay)+'T'+pad(Math.min(23,new Date().getHours()+1))+':00:00'),fim=e&&e.fim?new Date(e.fim):new Date(+d+36e5);
  sheet(`<form id="fe"><div class="row sp"><b style="font-size:18px">${ed?'Editar compromisso':'Novo compromisso'}</b><button type="button" class="btn sm" data-x>Fechar</button></div>
+ ${ed?'':`<div class="card" style="margin:10px 0 4px;padding:10px"><div class="row sp" style="gap:8px"><b>🎤 Falar o compromisso</b><button type="button" class="btn pri sm" data-voz>🎤 Falar</button></div><textarea class="in" id="voztxt" rows="2" placeholder="Toque em Falar e diga, ex.: “dentista amanhã às 15h, me avisa 1 hora antes”. Também pode usar o microfone do teclado aqui." style="margin-top:8px"></textarea><div class="row" style="gap:8px;margin-top:6px"><button type="button" class="btn sm" data-vozok>✨ Preencher</button><span class="mut" id="vozst" style="font-size:12px"></span></div></div>`}
  <label class="f">O que é?<input class="in" name="titulo" required value="${esc(e?e.titulo:'')}" placeholder="Ex.: dentista, reunião, academia" autocomplete="off"></label>
  <label class="f">Dia<input class="in" type="date" name="dia" value="${iso(d)}"></label>
  <div class="sw"><span>Dia todo</span><input type="checkbox" name="todo" ${e&&e.dia_todo?'checked':''}></div>
@@ -309,6 +310,9 @@ function fEv(e,day){const ed=!!e;const d=e?new Date(e.inicio):new Date((day||sel
  <label class="f">Anotações<textarea class="in" name="notas">${esc(e&&e.notas||'')}</textarea></label>
  <button class="btn pri w" style="margin-top:16px">Salvar</button>${ed?'<button type="button" class="btn dan w" style="margin-top:8px" data-delev>Excluir</button>':''}</form>`,(root,close)=>{
   const f=root.querySelector('form');let cor=e&&e.cor||'#c2335f';const tg=()=>root.querySelector('#horas').classList.toggle('hide',f.todo.checked);tg();f.todo.onchange=tg;
+  const vt=root.querySelector('#voztxt'),vs=root.querySelector('#vozst'),vb=root.querySelector('[data-voz]');let rec=null;
+  const vozAplica=()=>{const t=(vt&&vt.value||'').trim();if(!t)return;const p=vozParse(t,TODAY());f.titulo.value=p.titulo;if(p.dia)f.dia.value=p.dia;f.todo.checked=p.todo;tg();if(p.h1)f.h1.value=p.h1;if(p.h2)f.h2.value=p.h2;if(p.lemb!=null)f.lemb.value=String(p.lemb);if(p.rep)f.rep.value=p.rep;if(p.local)f.local.value=p.local;vs.textContent='✅ Preenchido — confira e toque em Salvar'};
+  if(vb){vb.onclick=()=>{if(rec){try{rec.stop()}catch(x){}return}vs.textContent='🎙️ Pode falar…';vb.textContent='⏹️ Parar';rec=vozOuvir(t=>{vt.value=t},t=>{rec=null;vb.textContent='🎤 Falar';if(t){vt.value=t;vozAplica()}else if(!/❌|⌨️/.test(vs.textContent))vs.textContent=''},er=>{rec=null;vb.textContent='🎤 Falar';vs.textContent=er==='not-allowed'||er==='service-not-allowed'?'❌ Libere o microfone para esta página nos ajustes':'⌨️ Aqui o reconhecimento de voz não funciona: toque na caixa e use o microfone do teclado (no Mac: aperte a tecla 🎤/Fn duas vezes), depois toque em Preencher';vt.focus()})};root.querySelector('[data-vozok]').onclick=vozAplica;if(window.__vozAuto){window.__vozAuto=false;setTimeout(()=>vb.click(),300)}}
   root.querySelectorAll('[data-cor]').forEach(b=>b.onclick=()=>{cor=b.dataset.cor;root.querySelectorAll('[data-cor]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   const de=root.querySelector('[data-delev]');if(de)de.onclick=safe(async()=>{if(!de.dataset.ok){de.dataset.ok=1;de.textContent='Toque de novo para excluir';return}await del('ev',e.id);close();render();toast('Excluído')});
   f.onsubmit=safe(async ev=>{ev.preventDefault();const dia=f.dia.value||TODAY(),ini=new Date(dia+'T'+(f.todo.checked?'00:00':f.h1.value||'09:00')+':00'),fm=f.todo.checked?null:new Date(dia+'T'+(f.h2.value||f.h1.value)+':00');
@@ -391,7 +395,59 @@ function fCat(c){const ed=!!c;sheet(`<form><div class="row sp"><b style="font-si
 
 function fFab(){if(tab==='agenda')return fEv(null,selDay);if(tab==='dinheiro')return fLan();if(tab==='carteira')return fLan();if(tab==='metas')return fMeta();
  const close=sheet(`<div class="row sp"><b style="font-size:18px">Adicionar</b><button type="button" class="btn sm" data-x>Fechar</button></div><div class="grid2" style="margin-top:12px">
- ${[['g','💸','Gasto'],['r','💰','Entrada'],['e','📅','Compromisso'],['t','✅','Tarefa']].map(([k,i,n])=>`<button class="card" data-q="${k}" style="font-size:16px;text-align:center"><div style="font-size:28px">${i}</div>${n}</button>`).join('')}</div>`,root=>root.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;close();({g:()=>fLan(null,'despesa'),r:()=>fLan(null,'receita'),e:()=>fEv(null,TODAY()),t:()=>fTar()})[b.dataset.q]()}))}
+ ${[['g','💸','Gasto'],['r','💰','Entrada'],['e','📅','Compromisso'],['t','✅','Tarefa'],['v','🎤','Falar compromisso']].map(([k,i,n])=>`<button class="card" data-q="${k}" style="font-size:16px;text-align:center"><div style="font-size:28px">${i}</div>${n}</button>`).join('')}</div>`,root=>root.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;close();({g:()=>fLan(null,'despesa'),r:()=>fLan(null,'receita'),e:()=>fEv(null,TODAY()),t:()=>fTar(),v:()=>{window.__vozAuto=true;fEv(null,TODAY())}})[b.dataset.q]()}))}
+
+/* ---------------- voz: falar o compromisso ---------------- */
+const VOZ_NUM={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,meia:30};
+const VOZ_MES={janeiro:1,fevereiro:2,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
+const VOZ_SEM={domingo:0,segunda:1,terca:2,quarta:3,quinta:4,sexta:5,sabado:6};
+function vozParse(txt,hoje){const orig=String(txt||'').trim();const N=orig.split('').map(c=>c.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()||' ').join('');
+ const fora=new Array(orig.length).fill(false);const tira=m=>{for(let i=m.index;i<m.index+m[0].length;i++)fora[i]=true};
+ const num=s=>{s=String(s||'').trim();if(/^\d+$/.test(s))return +s;let t=0;s.split(/\s+e\s+/).forEach(p=>{t+=VOZ_NUM[p]||0});return t||null};
+ const NW='(\\d{1,2}|'+Object.keys(VOZ_NUM).join('|')+')(?:\\s+e\\s+(?:'+Object.keys(VOZ_NUM).join('|')+'))?';
+ const base=hoje?new Date(hoje+'T12:00:00'):new Date();const d=new Date(base);let dia=null,h1=null,h2=null,lemb=null,rep=null,local=null,m;
+ const R=(re)=>{const r=new RegExp(re,'g');const x=r.exec(N);if(x)tira(x);return x};
+ // lembrete
+ if((m=R('\\b(?:me\\s+)?(?:avis\\w*|lembr\\w*|alert\\w*)(?:\\s+(?:me|com|de|a))?\\s+(' +NW+ '|uma?|meia)\\s+(minutos?|min|horas?|h|dias?)\\s+antes\\b'))){let q=num(m[2]||m[1]);if(/^meia/.test(m[1]))q=30;const u=m[m.length-1];lemb=/^h/.test(u)?(m[1]==='meia'?30:q*60):/^d/.test(u)?q*1440:q}
+ else if((m=R('\\b(?:me\\s+)?(?:avis\\w*|lembr\\w*)(?:\\s+me)?\\s+na\\s+hora\\b')))lemb=0;
+ else if((m=R('\\b(?:me\\s+)?(?:avis\\w*|lembr\\w*)(?:\\s+me)?\\s+(?:um|1)\\s+dia\\s+antes\\b')))lemb=1440;
+ // repetir
+ if((m=R('\\b(?:todo\\s+dia|todos\\s+os\\s+dias|diariamente)\\b')))rep='dia';
+ else if((m=R('\\b(?:toda\\s+semana|todas\\s+as\\s+semanas|semanalmente)\\b')))rep='semana';
+ else if((m=R('\\b(?:todo\\s+mes|todos\\s+os\\s+meses|mensalmente)\\b')))rep='mes';
+ else if((m=R('\\b(?:todo\\s+ano|todos\\s+os\\s+anos|anualmente)\\b')))rep='ano';
+ else if((m=R('\\btod[oa]s?\\s+(?:as\\s+|os\\s+)?(segunda|terca|quarta|quinta|sexta|sabado|domingo)s?(?:-feira)?s?\\b'))){rep='semana';const w=VOZ_SEM[m[1]];const x=new Date(base);x.setDate(x.getDate()+((w-x.getDay()+7)%7));dia=x}
+ // dia
+ if(!dia){
+  if((m=R('\\bdepois\\s+de\\s+amanha\\b'))){d.setDate(d.getDate()+2);dia=d}
+  else if((m=R('\\bamanha\\b'))){d.setDate(d.getDate()+1);dia=d}
+  else if((m=R('\\bhoje\\b'))){dia=d}
+  else if((m=R('\\bdaqui\\s+a\\s+(' +NW+ ')\\s+dias?\\b'))){d.setDate(d.getDate()+num(m[1]));dia=d}
+  else if((m=R('\\b(?:na\\s+)?semana\\s+que\\s+vem\\b'))){d.setDate(d.getDate()+7);dia=d}
+  else if((m=R('\\b(\\d{1,2})\\s*/\\s*(\\d{1,2})(?:\\s*/\\s*(\\d{2,4}))?\\b'))){let y=m[3]?+m[3]:base.getFullYear();if(y<100)y+=2000;const x=new Date(y,+m[2]-1,+m[1],12);if(!m[3]&&x<new Date(base.getFullYear(),base.getMonth(),base.getDate()))x.setFullYear(y+1);dia=x}
+  else if((m=R('\\b(?:(?:no\\s+)?dia\\s+)?(\\d{1,2}|primeiro)\\s+de\\s+(' +Object.keys(VOZ_MES).join('|')+ ')\\b'))){const dd=m[1]==='primeiro'?1:+m[1];const x=new Date(base.getFullYear(),VOZ_MES[m[2]]-1,dd,12);if(x<new Date(base.getFullYear(),base.getMonth(),base.getDate()))x.setFullYear(x.getFullYear()+1);dia=x}
+  else if((m=R('\\b(?:n[oa]\\s+)?(?:proxim[oa]\\s+)?(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira|\\s+feira)?(?:\\s+que\\s+vem)?\\b'))){const w=VOZ_SEM[m[1]];const x=new Date(base);let k=(w-x.getDay()+7)%7;if(k===0)k=7;x.setDate(x.getDate()+k);dia=x}
+  else if((m=R('\\b(?:no\\s+)?dia\\s+(\\d{1,2})\\b'))){const x=new Date(base.getFullYear(),base.getMonth(),+m[1],12);if(x<new Date(base.getFullYear(),base.getMonth(),base.getDate()))x.setMonth(x.getMonth()+1);dia=x}}
+ // horas
+ const hora=(hh,mm,per)=>{hh=+hh;mm=+mm||0;if(per){if(/tarde|noite/.test(per)&&hh<12)hh+=12;if(/manha/.test(per)&&hh===12)hh=0}return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
+ const HR='(\\d{1,2}|'+Object.keys(VOZ_NUM).join('|')+')(?:\\s*(?:h|:|horas?))?(?:\\s*(\\d{2}\\b|e\\s+(?:meia|\\d{1,2}|'+Object.keys(VOZ_NUM).join('|')+')\\b))?(?:\\s+(?:da|de)\\s+(manha|tarde|noite))?';
+ const hv=(a,b,c)=>{const H=/^\d/.test(a)?+a:VOZ_NUM[a];let M=0;if(b){const t=b.replace(/^e\s+/,'');M=t==='meia'?30:(/^\d/.test(t)?+t:VOZ_NUM[t]||0)}return H!=null&&H<24&&M<60?hora(H,M,c):null};
+ if((m=R('\\b(?:das|de)\\s+'+HR+'\\s+(?:as|ate\\s+as|ate|a)\\s+'+HR))){h1=hv(m[1],m[2],m[3]||m[6]);h2=hv(m[4],m[5],m[6])}
+ else{if((m=R('\\bao?\\s+meio[\\s-]dia\\b|\\bmeio[\\s-]dia\\b')))h1='12:00';
+  else if((m=R('\\b(?:as|a|para\\s+as|pras)\\s+'+HR)))h1=hv(m[1],m[2],m[3]);
+  else if((m=R('\\b(\\d{1,2})\\s*(?:h|:)\\s*(\\d{2})?\\b(?:\\s+(?:da|de)\\s+(manha|tarde|noite))?')))h1=hv(m[1],m[2],m[3]);
+  if((m=R('\\bate\\s+(?:as\\s+)?'+HR)))h2=hv(m[1],m[2],m[3])}
+ if(h1&&!h2){const[a,b]=h1.split(':').map(Number);const t=a*60+b+60;h2=String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+ // local: "no/na/em X" no fim
+ if((m=R('\\b(?:local|lugar|endereco)\\s*:?\\s+(.+)$')))local=orig.slice(m.index+m[0].length-m[1].length).trim();
+ let tit=orig.split('').map((c,i)=>fora[i]?' ':c).join('').replace(/\s+/g,' ').replace(/^[\s,.;:-]+|[\s,.;:-]+$/g,'').replace(/\s+([,.;:])/g,'$1').replace(/^(?:marcar|marca|agendar|agenda|anotar|anota|coloca|colocar|por|bota|botar)\s+(?:um\s+|uma\s+|o\s+|a\s+)?/i,'').replace(/^(?:na agenda|na minha agenda)\s+/i,'').replace(/\s+(?:no dia|dia|na|no|em|e|as|para|pra)$/i,'').trim();
+ tit=tit.charAt(0).toUpperCase()+tit.slice(1);
+ const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+ return {titulo:tit||orig,dia:dia?iso(dia):null,h1,h2,todo:!h1&&!!dia,lemb,rep,local}}
+function vozOuvir(onTxt,onFim,onErr){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onErr&&onErr('sem');return null}
+ const r=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let fim='';
+ r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;fim=t;onTxt(t,false)};
+ r.onerror=e=>{onErr&&onErr(e.error||'erro')};r.onend=()=>{onFim&&onFim(fim)};try{r.start()}catch(e){onErr&&onErr('erro');return null}return r}
 
 /* ---------------- toques ---------------- */
 document.addEventListener('click',safe(async e=>{const b=e.target.closest('button,[data-tar]');if(!b||b.closest('.sheet')&&!b.dataset.pagfat)return;const d=b.dataset;
