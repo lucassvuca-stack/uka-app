@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UKA STORE</title>
+<meta name="theme-color" content="#14110a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="UKA STORE">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* UKA STORE — o celular do dono: tudo o que acontece na loja (Mercado Livre, Shopee), estoque, vendas e notas.
+   Preto quente com âmbar (a cor da sala UKA STORE no escritório); fonte Outfit. */
+:root{--bg:#14110a;--bg2:#1b170e;--card:#221d12;--card2:#2d2617;--line:#3d3420;--ink:#fbf5e8;--mut:#b8a98a;--amb:#e1a100;--amb2:#ffd25c;--grn:#4fd18b;--red:#ff6b6b;--blue:#6fb6ff;--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top);color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif}
+body{min-height:100vh;padding-bottom:calc(84px + var(--safe-b))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,#14110a00);padding:calc(12px + var(--safe-t)) 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:800;letter-spacing:.14em;font-size:15px;color:var(--amb2)}
+.brand small{display:block;letter-spacing:0;font-weight:500;color:var(--mut);font-size:13px}
+.ib{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:18px}
+main{padding:0 16px;max-width:720px;margin:0 auto}
+h2{font-size:22px;margin:18px 2px 10px;font-weight:700}
+h3{font-size:13px;margin:22px 2px 8px;color:var(--mut);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.hero{background:radial-gradient(120% 140% at 0% 0%,#5a4100 0%,#2e2410 45%,#1b170e 100%);border-color:#6a4d0a}
+.big{font-size:clamp(28px,8vw,38px);font-weight:700;line-height:1.05;white-space:nowrap}
+.lbl{color:var(--mut);font-size:13px}
+.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini{background:var(--card2);border-radius:14px;padding:10px 12px}.mini b{display:block;font-size:18px;white-space:nowrap}
+.pos{color:var(--grn)}.neg{color:var(--red)}.amb{color:var(--amb2)}
+.list{display:flex;flex-direction:column;gap:8px}
+.ev{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.ev .ic{font-size:22px;line-height:1.2;flex:0 0 auto}
+.ev b{display:block;font-weight:600}.ev p{margin:2px 0 0;color:var(--mut);font-size:14px;white-space:pre-wrap}
+.ev time{font-size:12px;color:var(--mut);white-space:nowrap;margin-left:auto;padding-left:6px}
+.ev.novo{border-color:var(--amb)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--amb);border-color:var(--amb);color:#1b1300;font-weight:600}
+.it{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.it .nm{flex:1;min-width:0}.it .nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .vl{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;border-radius:8px;padding:1px 8px;background:var(--card2);color:var(--mut)}
+.tag.r{background:#3a1f1f;color:var(--red)}.tag.a{background:#3a2e0d;color:var(--amb2)}.tag.g{background:#173226;color:var(--grn)}
+.btn{border:0;border-radius:14px;padding:0 16px;min-height:46px;font-weight:600;background:var(--card2);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--amb);color:#1b1300}.btn.sm{min-height:34px;padding:0 12px;font-size:14px;border-radius:10px}.btn.w{width:100%}
+.in,select.in,textarea.in{display:block;width:100%;margin-top:5px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px}
+textarea.in{min-height:70px}
+label.f{display:block;margin-top:12px;color:var(--mut);font-size:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#14110aee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + var(--safe-b))}
+nav.tabs button{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 0;border-radius:12px;position:relative}
+nav.tabs button span{font-size:20px;line-height:1}
+nav.tabs button[aria-current=page]{color:var(--amb2)}
+nav.tabs i{position:absolute;top:2px;left:calc(50% + 6px);background:var(--red);color:#fff;font-style:normal;font-size:10px;border-radius:999px;padding:0 5px;min-width:16px}
+.fab{position:fixed;right:18px;bottom:calc(92px + var(--safe-b));z-index:31;width:58px;height:58px;border-radius:20px;border:0;background:var(--amb);color:#1b1300;font-size:30px;box-shadow:0 10px 30px #0008}
+.sheet{position:fixed;inset:0;z-index:50;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg2);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + var(--safe-b));border-top:1px solid var(--line)}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.toast{position:fixed;left:50%;bottom:calc(164px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#14110a;padding:10px 16px;border-radius:14px;font-weight:600;z-index:60;max-width:90vw;text-align:center}
+.login{min-height:90vh;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:420px;margin:0 auto}
+.logo{font-weight:800;letter-spacing:.16em;font-size:28px;color:var(--amb2)}
+.empty{color:var(--mut);text-align:center;padding:26px 10px}
+.bar{height:6px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:6px}.bar>div{height:100%;background:var(--amb)}
+@media(min-width:780px){nav.tabs{left:50%;right:auto;width:720px;transform:translateX(-50%);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0}.fab{right:calc(50% - 350px)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../config.js"></script>
+<script>
+{
+const C=window.UKA_CONFIG||{},$=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),TODAY=()=>iso(new Date());
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
+const sb=window.supabase&&C.SUPABASE_URL?window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+let me=null,D=null,tab='avisos',fil='tudo',busca='';
+const VISTO_K='store_visto';let visto=+(localStorage.getItem(VISTO_K)||0);
+const ICON={venda:'💰',venda_cancelada:'❌',produto_novo:'🆕',produto_alterado:'✏️',produto_removido:'🗑️',preco:'💲',estoque_entrada:'📦',estoque_ajuste:'⚠️',sem_estoque:'🚫',comprar:'🛒',loja_nova:'🏪',nota:'🧾',resumo:'📋',vigia_inicio:'👀',erro:'⚠️',teste:'🔔'};
+const GRUPO={vendas:['venda','venda_cancelada'],produtos:['produto_novo','produto_alterado','produto_removido','preco','loja_nova'],estoque:['estoque_entrada','estoque_ajuste','sem_estoque','comprar']};
+const quando=ts=>{const d=new Date(ts),h=pad(d.getHours())+':'+pad(d.getMinutes()),k=iso(d);return k===TODAY()?h:k===addD(TODAY(),-1)?'ontem '+h:pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+h};
+const diaLbl=k=>k===TODAY()?'Hoje':k===addD(TODAY(),-1)?'Ontem':new Date(k+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+
+async function load(){const{data,error}=await sb.rpc('store_app_dados');if(error)throw error;D=data}
+function vendas30(nome,sku){const ini=addD(TODAY(),-30);return (D.pedidos||[]).filter(p=>p.data>=ini&&!/cancel/i.test(p.status||p.situacao||'')&&((sku&&p.sku===sku)||(nome&&p.produto===nome))).reduce((s,p)=>s+(+p.qtd||1),0)}
+function estoqueLista(){const V=D.vigia||[],P=D.produtos||[];let L;
+ if(V.length)L=V.filter(v=>!/inativ|exclu/i.test(v.situacao||'')).map(v=>{const p=P.find(x=>String(x.bling_id)===String(v.bling_id))||P.find(x=>x.sku&&x.sku===v.codigo)||{};return {nome:v.nome,sku:v.codigo,estoque:+v.estoque||0,preco:+v.preco||0,custo:+p.custo||0,min:+p.estoque_min||0,em:v.atualizado}});
+ else L=P.filter(p=>p.ativo!==false).map(p=>({nome:p.nome,sku:p.sku,estoque:+p.estoque||0,preco:0,custo:+p.custo||0,min:+p.estoque_min||0}));
+ L.forEach(x=>{x.v30=vendas30(x.nome,x.sku);x.dias=x.v30?Math.floor(x.estoque/(x.v30/30)):null;x.alerta=x.estoque<=0?'zero':((x.dias!=null&&x.dias<15)||(x.v30&&x.estoque<=3)||(x.min&&x.estoque<=x.min))?'comprar':'';x.sug=x.v30?Math.max(0,Math.ceil(x.v30/30*45)-x.estoque):0});
+ return L.sort((a,b)=>(b.alerta==='zero')-(a.alerta==='zero')||(!!b.alerta)-(!!a.alerta)||(a.dias??1e9)-(b.dias??1e9)||a.nome.localeCompare(b.nome))}
+function resumoVendas(desde){const P=(D.pedidos||[]).filter(p=>p.data>=desde&&!/cancel/i.test(p.status||p.situacao||''));return {n:P.length,un:P.reduce((s,p)=>s+(+p.qtd||1),0),fat:P.reduce((s,p)=>s+(+p.valor||0),0)}}
+
+function vAvisos(){const E=D.eventos||[];const g=fil==='tudo'?null:GRUPO[fil];const L=E.filter(e=>!g||g.includes(e.tipo));
+ const hoje=resumoVendas(TODAY()),est=estoqueLista(),alert=est.filter(x=>x.alerta).length;
+ let h=`<div class="card hero"><div class="lbl">Vendas de hoje</div><div class="big">${brl(hoje.fat)}</div><div class="lbl">${hoje.n} pedido${hoje.n===1?'':'s'} · ${hoje.un} un.</div>
+ <div class="grid3" style="margin-top:12px"><div class="mini"><span class="lbl">7 dias</span><b>${brl(resumoVendas(addD(TODAY(),-6)).fat)}</b></div><div class="mini"><span class="lbl">30 dias</span><b>${brl(resumoVendas(addD(TODAY(),-29)).fat)}</b></div><div class="mini" data-tab="estoque" style="cursor:pointer"><span class="lbl">Comprar</span><b class="${alert?'neg':'pos'}">${alert} ${alert===1?'item':'itens'}</b></div></div></div>
+ <h3>O que aconteceu</h3><div class="chips">${[['tudo','Tudo'],['vendas','💰 Vendas'],['produtos','🆕 Produtos'],['estoque','📦 Estoque']].map(([k,t])=>`<button class="chip" data-fil="${k}" aria-pressed="${fil===k}">${t}</button>`).join('')}</div>`;
+ if(!L.length)h+=`<div class="card empty">Nada por aqui ainda.<br><span class="lbl">O Vigia confere o Bling a cada 2 horas e tudo o que mudar aparece aqui${(D.vigia||[]).length?'':' (a primeira conferência ainda não rodou)'}.</span></div>`;
+ else{let dia='';h+='<div class="list">';L.slice(0,200).forEach(e=>{const k=iso(new Date(e.criado));if(k!==dia){dia=k;h+=`<h3 style="margin:14px 2px 2px;text-transform:none;letter-spacing:0;font-size:14px">${esc(diaLbl(k))}</h3>`}
+  h+=`<div class="ev${new Date(e.criado).getTime()>visto?' novo':''}"><div class="ic">${ICON[e.tipo]||'•'}</div><div style="flex:1;min-width:0"><b>${esc(String(e.titulo||'').replace(/^\p{Extended_Pictographic}️?\s*/u,''))}</b>${e.texto?`<p>${esc(e.texto)}</p>`:''}</div><time>${quando(e.criado)}</time></div>`});h+='</div>'}
+ return h}
+function vEstoque(){const L=estoqueLista().filter(x=>!busca||(x.nome+' '+(x.sku||'')).toLowerCase().includes(busca.toLowerCase()));const al=L.filter(x=>x.alerta);
+ return `<h2>📦 Estoque</h2><p class="lbl" style="margin:-4px 2px 10px">${D.vigia_em?'Conferido no Bling '+quando(D.vigia_em):'Ainda sem conferência do Bling — mostrando o cadastro do sistema'} · "dura" = no ritmo de vendas dos últimos 30 dias</p>
+ <input class="in" placeholder="🔎 Buscar produto ou SKU" value="${esc(busca)}" data-busca style="margin-bottom:12px">
+ ${al.length?`<h3>🛒 Comprar mais (${al.length})</h3><div class="list">${al.map(it).join('')}</div>`:''}
+ <h3>Todos (${L.length})</h3><div class="list">${L.filter(x=>!x.alerta).map(it).join('')||'<div class="empty">Nenhum produto.</div>'}</div>`}
+function it(x){return `<div class="it"><div class="nm"><b>${esc(x.nome)}</b><span class="lbl">${esc(x.sku||'')}${x.v30?' · vendeu '+x.v30+' em 30 dias':''}</span>${x.alerta?`<div><span class="tag ${x.alerta==='zero'?'r':'a'}">${x.alerta==='zero'?'Sem estoque':'Comprar'}${x.sug?' ~'+x.sug+' un. p/ 45 dias':''}</span></div>`:''}</div><div class="vl"><b style="font-size:20px" class="${x.estoque<=0?'neg':''}">${x.estoque}</b><div class="lbl">${x.dias!=null?'dura '+x.dias+' d':'un.'}</div></div></div>`}
+function vVendas(){const P=(D.pedidos||[]).slice(0,150);const r7=resumoVendas(addD(TODAY(),-6)),r30=resumoVendas(addD(TODAY(),-29));
+ const top={};(D.pedidos||[]).filter(p=>p.data>=addD(TODAY(),-29)&&!/cancel/i.test(p.status||p.situacao||'')).forEach(p=>{const k=p.produto||'?';top[k]=top[k]||{q:0,v:0};top[k].q+=+p.qtd||1;top[k].v+=+p.valor||0});
+ const T=Object.entries(top).sort((a,b)=>b[1].v-a[1].v).slice(0,5),mx=T.length?T[0][1].v:1;
+ return `<h2>💰 Vendas</h2><div class="grid3"><div class="mini"><span class="lbl">Hoje</span><b>${brl(resumoVendas(TODAY()).fat)}</b></div><div class="mini"><span class="lbl">7 dias</span><b>${brl(r7.fat)}</b><span class="lbl">${r7.n} ped.</span></div><div class="mini"><span class="lbl">30 dias</span><b>${brl(r30.fat)}</b><span class="lbl">${r30.n} ped.</span></div></div>
+ ${T.length?`<h3>Mais vendidos (30 dias)</h3><div class="card">${T.map(([n,o])=>`<div style="margin-bottom:10px"><div class="row sp"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span><b>${brl(o.v)}</b></div><div class="lbl">${o.q} un.</div><div class="bar"><div style="width:${Math.round(o.v/mx*100)}%"></div></div></div>`).join('')}</div>`:''}
+ <h3>Pedidos</h3><div class="list">${P.map(p=>`<div class="it"><div class="nm"><b>${esc(p.produto||'Pedido')}</b><span class="lbl">${p.data?new Date(p.data+'T12:00').toLocaleDateString('pt-BR'):''} · ${esc(p.loja||'')}${p.numero?' · nº '+esc(p.numero):''}</span>${/cancel/i.test(p.status||p.situacao||'')?' <span class="tag r">cancelado</span>':''}</div><div class="vl"><b>${brl(p.valor)}</b><div class="lbl">${+p.qtd||1} un.</div></div></div>`).join('')||'<div class="empty">Nenhum pedido nos últimos 90 dias.</div>'}</div>
+ <p class="lbl" style="margin-top:10px">Os pedidos chegam quando o sistema UKA STORE sincroniza com o Bling; os avisos de venda chegam pelo Vigia a cada 2 horas.</p>`}
+function vNotas(){const N=D.notas||[];const mes=TODAY().slice(0,7),tm=N.filter(n=>String(n.data||'').startsWith(mes)).reduce((s,n)=>s+(+n.total||0),0);
+ return `<h2>🧾 Notas</h2><div class="card"><div class="lbl">Lançado neste mês</div><div class="big">${brl(tm)}</div></div>
+ <button class="btn pri w" data-nova style="margin-top:12px">➕ Lançar nota</button>
+ <h3>Últimas notas</h3><div class="list">${N.map(n=>`<div class="it"><div class="nm"><b>${esc(n.fornecedor||'Sem fornecedor')}</b><span class="lbl">${n.data?new Date(n.data+'T12:00').toLocaleDateString('pt-BR'):''} · ${esc(n.tipo||'')}${n.categoria?' · '+esc(n.categoria):''}${n.numero?' · nº '+esc(n.numero):''}</span>${(n.docs||[]).filter(d=>String(d.id||'').startsWith('app:')).map(d=>` <button class="btn sm" data-ver="${esc(d.id)}">📄 Ver</button>`).join('')}</div><div class="vl"><b>${n.total!=null?brl(n.total):'—'}</b></div></div>`).join('')||'<div class="empty">Nenhuma nota lançada.</div>'}</div>`}
+function render(){if(!D)return;const novos=(D.eventos||[]).filter(e=>new Date(e.criado).getTime()>visto).length;
+ const body=tab==='avisos'?vAvisos():tab==='estoque'?vEstoque():tab==='vendas'?vVendas():vNotas();
+ app.innerHTML=`<header class="top"><div class="brand">UKA STORE<small>${tab==='avisos'?'Tudo o que acontece na loja':tab==='estoque'?'Estoque e reposição':tab==='vendas'?'Vendas':'Notas e despesas'}</small></div><div class="row" style="gap:8px"><button class="ib" data-push title="Avisos">${pushOn?'🔔':'🔕'}</button><button class="ib" data-reload title="Atualizar">↻</button></div></header><main>${body}</main>
+ ${tab==='notas'?'':'<button class="fab" data-nova aria-label="Lançar nota">🧾</button>'}
+ <nav class="tabs">${[['avisos','🔔','Avisos'],['estoque','📦','Estoque'],['vendas','💰','Vendas'],['notas','🧾','Notas']].map(([k,i,n])=>`<button data-tab="${k}" aria-current="${tab===k?'page':'false'}"><span>${i}</span>${n}${k==='avisos'&&novos&&tab!=='avisos'?`<i>${novos>99?'99+':novos}</i>`:''}</button>`).join('')}</nav>`;
+ if(tab==='avisos'){setTimeout(()=>{visto=Date.now();localStorage.setItem(VISTO_K,String(visto))},4000)}}
+function sheet(html,onReady){const s=document.createElement('div');s.className='sheet';s.innerHTML=`<div role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;document.body.appendChild(s);document.body.style.overflow='hidden';
+ const close=()=>{s.remove();document.body.style.overflow=''};s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-x]'))close()});onReady&&onReady(s.firstChild,close);return close}
+async function jpeg(f){const bm=await createImageBitmap(f);const sc=Math.min(1,1600/Math.max(bm.width,bm.height));const cv=document.createElement('canvas');cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bm,0,0,cv.width,cv.height);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));return await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(b)})}
+function fNota(){sheet(`<form><div class="row sp"><b style="font-size:18px">Lançar nota</b><button type="button" class="btn sm" data-x>Fechar</button></div>
+ <label class="f">Foto da nota (opcional)<input class="in" type="file" name="foto" accept="image/*"></label>
+ <label class="f">Tipo<select class="in" name="tipo"><option>Compra de mercadoria</option><option>Despesa</option></select></label>
+ <label class="f" id="catl" style="display:none">Categoria<select class="in" name="categoria"><option value="">—</option>${['Anúncios / Ads','Ferramentas e sistemas','Contador','Embalagens','Frete / Correios','Pessoal','Impostos','Outros'].map(c=>`<option>${c}</option>`).join('')}</select></label>
+ <label class="f">Fornecedor<input class="in" name="fornecedor" autocomplete="off"></label>
+ <div class="row"><label class="f" style="flex:1">Nº da nota<input class="in" name="numero" inputmode="numeric"></label><label class="f" style="flex:1">Data<input class="in" type="date" name="data" value="${TODAY()}"></label></div>
+ <label class="f">Valor total (R$)<input class="in" name="total" inputmode="decimal" placeholder="0,00"></label>
+ <label class="f">Observações<textarea class="in" name="obs" placeholder="Ex.: 20 panelas 24 cm"></textarea></label>
+ <p class="lbl" id="nst"></p><button class="btn pri w" style="margin-top:8px">Salvar nota</button></form>`,(root,close)=>{const f=root.querySelector('form');f.tipo.onchange=()=>{root.querySelector('#catl').style.display=f.tipo.value==='Despesa'?'block':'none'};
+ f.onsubmit=async ev=>{ev.preventDefault();const bt=f.querySelector('button.pri'),st=root.querySelector('#nst');bt.disabled=true;try{const j={tipo:f.tipo.value,categoria:f.tipo.value==='Despesa'?f.categoria.value:'',fornecedor:f.fornecedor.value.trim(),numero:f.numero.value.trim(),data:f.data.value,total:String(f.total.value).replace(/\./g,'').replace(',','.').replace(/[^\d.]/g,''),obs:f.obs.value.trim()};
+  const fl=f.foto.files[0];if(fl){st.textContent='Enviando a foto…';j.b64=await jpeg(fl);j.mime='image/jpeg';j.nome_arq=fl.name||'nota.jpg'}
+  const{error}=await sb.rpc('store_app_nota_salvar',{j});if(error)throw error;close();toast('🧾 Nota salva');await load();render()}catch(e){st.textContent='Erro: '+(e.message||e);bt.disabled=false}}})}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-tab]');if(!b)return;const d=b.dataset;
+ if(d.tab){tab=d.tab;scrollTo(0,0);render();return}
+ if(d.fil){fil=d.fil;render();return}
+ if(d.nova!==undefined){fNota();return}
+ if(d.reload!==undefined){try{await load();render();toast('Atualizado')}catch(x){toast('Erro: '+(x.message||x))}return}
+ if(d.push!==undefined){if(pushOn){toast('🔔 Avisos já estão ligados neste aparelho');return}if(isIOS&&!standalone()){toast('No iPhone: Compartilhar → "Adicionar à Tela de Início" e abra pelo ícone UKA STORE');return}await pushSetup(true);render();return}
+ if(d.ver){const{data,error}=await sb.rpc('store_app_doc_ver',{p_id:d.ver});if(error)return toast('Erro: '+error.message);const bin=Uint8Array.from(atob(data.b64),c=>c.charCodeAt(0));window.open(URL.createObjectURL(new Blob([bin],{type:data.mime})),'_blank');return}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.busca!==undefined){busca=t.value;const p=t.selectionStart;render();const n=$('[data-busca]');if(n){n.focus();n.setSelectionRange(p,p)}}});
+
+/* ---------------- avisos (Web Push) ---------------- */
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;let pushOn=false,swReg=null;
+const u8=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushSetup(ask){try{if(!pushOk()||!swReg)return false;
+ if(ask&&Notification.permission!=='granted'){const r=await Notification.requestPermission();if(r!=='granted'){toast('Avisos não autorizados. Libere nos ajustes do celular.');return false}}
+ if(Notification.permission!=='granted')return false;let sub=await swReg.pushManager.getSubscription();
+ if(!sub){const r=await fetch(C.SUPABASE_URL+'/functions/v1/notify',{headers:{Authorization:'Bearer '+C.SUPABASE_ANON_KEY,apikey:C.SUPABASE_ANON_KEY}});const{publicKey}=await r.json();sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(publicKey)})}
+ const j=sub.toJSON();const{error}=await sb.from('push_subscriptions').upsert({user_id:me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,app:'store'},{onConflict:'endpoint'});if(error)throw error;pushOn=true;if(ask)toast('🔔 Avisos ativados!');return true}
+ catch(e){if(ask)toast('Não foi possível ativar: '+(e.message||e));return false}}
+function askPush(){if(pushOn||!pushOk()||(isIOS&&!standalone())||Notification.permission==='denied')return;if(Notification.permission==='granted'){pushSetup(false);return}
+ sheet(`<div style="text-align:center;padding:6px 0"><div style="font-size:42px">🔔</div><b style="font-size:19px">Quer ser avisado?</b><p class="lbl">O UKA STORE avisa cada venda, produto novo, mudança de preço ou de estoque e quando precisar comprar mais — mesmo com o app fechado.</p>
+ <button class="btn pri w" id="pOk">Ativar avisos</button><button class="btn w" style="margin-top:8px" data-x>Agora não</button></div>`,(root,close)=>{root.querySelector('#pOk').onclick=async()=>{close();await pushSetup(true);render()}})}
+
+/* ---------------- entrar ---------------- */
+function loginView(msg){app.innerHTML=`<div class="login"><div class="logo">UKA STORE</div><p class="lbl" style="margin-top:4px">Vendas, estoque e tudo o que acontece na loja.</p>
+ <form id="lf" class="card" style="margin-top:22px"><label class="f">E-mail<input class="in" type="email" name="em" autocomplete="email" required></label><label class="f">Senha<input class="in" type="password" name="pw" autocomplete="current-password" required></label>
+ <button class="btn pri w" style="margin-top:16px">Entrar</button><p class="lbl" style="margin:12px 0 0">Use o mesmo e-mail e senha do app UKA RENTALS.</p>${msg?`<p class="neg">${esc(msg)}</p>`:''}</form></div>`;
+ $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;const{error}=await sb.auth.signInWithPassword({email:f.em.value.trim(),password:f.pw.value});b.disabled=false;if(error)return loginView('E-mail ou senha incorretos.');boot()}}
+async function boot(){if(!sb){app.innerHTML='<div class="login"><div class="logo">UKA STORE</div><p class="neg">Não consegui carregar a configuração do app.</p></div>';return}
+ const{data:{session}}=await sb.auth.getSession();if(!session)return loginView();me=session.user;
+ app.innerHTML='<div class="login"><div class="logo">UKA STORE</div><p class="lbl">Carregando…</p></div>';
+ try{await load()}catch(e){app.innerHTML=`<div class="login"><div class="logo">UKA STORE</div><p class="neg">${/administr/i.test(e.message||'')?'Este app é só para o dono da loja.':'Não consegui carregar ('+esc(e.message||e)+').'}</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button> <button class="btn" id="sair">Sair</button></div>`;const s=$('#sair');if(s)s.onclick=async()=>{await sb.auth.signOut();loginView()};return}
+ render();pushSetup(false).then(ok=>{if(ok)render();else setTimeout(askPush,2500)})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).then(r=>{swReg=r}).catch(()=>{});
+setInterval(()=>{if(document.visibilityState==='visible'&&me&&!document.querySelector('.sheet')&&!(document.activeElement&&document.activeElement.matches('input')))load().then(render).catch(()=>{})},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&!document.querySelector('.sheet'))load().then(render).catch(()=>{})});
+boot();
+}
+</script>
+</body>
+</html>
