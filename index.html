@@ -179,7 +179,8 @@ function newPassView(){$('#app').innerHTML=`<div class="card login"><h1>Nova sen
 $('#out').onclick=async()=>{await sb.auth.signOut();mode='login';loginView()};
 
 /* ---------- atualização automática e avisos ---------- */
-const busy=()=>$('#ov').classList.contains('on')||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+const busy=()=>$('#ov').classList.contains('on')||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))||Date.now()-(window.__pick||0)<180000||[...document.querySelectorAll('form input[type=file]')].some(i=>i.files&&i.files.length)||[...document.querySelectorAll('#wkf input[name=km]')].some(i=>i.value);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('input[type=file],label,.duas button'))window.__pick=Date.now()},true);document.addEventListener('change',e=>{if(e.target&&e.target.type==='file')window.__pick=Date.now()},true);
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();setTimeout(()=>{o.frequency.value=1175},140);setTimeout(()=>{o.stop();a.close()},320)}catch(e){}}
 async function avisar(titulo,corpo){toast(titulo+(corpo?' — '+corpo:''));beep();
   try{if(!pushOn&&'Notification' in window&&Notification.permission==='granted'&&document.visibilityState!=='visible'){const r=await navigator.serviceWorker.ready;r.showNotification(titulo,{body:corpo||'',icon:'icon-192.png',badge:'icon-192.png',tag:'uka-'+Date.now()})}}catch(e){}}
@@ -243,7 +244,7 @@ async function boot(){if(booting)return;booting=true;try{
   const{data:me}=await sb.from('clients').select('*').eq('user_id',uid).maybeSingle();
   if(me){$('#who').textContent=me.nome.split(' ')[0];return Client.start(me)}
   return selfRegView(session)}  finally{booting=false}}
-sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')newPassView();else if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')setTimeout(boot,0)});
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')newPassView();else if(ev==='SIGNED_OUT'||(ev==='SIGNED_IN'&&!Client.me&&!Admin.on))setTimeout(boot,0)});
 boot();
 
 
@@ -924,7 +925,7 @@ document.addEventListener('change',e=>{const t=e.target;if(Admin.on&&t.dataset&&
   const lb=inp.closest('label');const escondido=lb&&getComputedStyle(inp).opacity==='0';const peq=!!(lb&&lb.classList.contains('sm'));
   const box=document.createElement('div');box.className='duas'+(peq?' c':'');
   box.innerHTML=peq?'<button type="button" data-cam>📷 Câmera</button><button type="button" data-gal>🖼️ Galeria</button>':'<button type="button" data-cam>📷 Tirar foto agora</button><button type="button" data-gal>🖼️ Escolher da galeria</button>';
-  box.querySelector('[data-cam]').onclick=e=>{e.preventDefault();e.stopPropagation();const t=document.createElement('input');t.type='file';t.accept='image/*';t.setAttribute('capture','environment');t.style.display='none';document.body.appendChild(t);t.onchange=()=>{if(t.files.length)passa(inp,t.files);t.remove()};t.click()};
+  box.querySelector('[data-cam]').onclick=e=>{e.preventDefault();e.stopPropagation();const t=document.createElement('input');t.type='file';t.accept='image/*';t.setAttribute('capture','environment');t.style.display='none';document.body.appendChild(t);t.onchange=()=>{if(t.files.length)passa(inp,t.files);t.remove()};window.__pick=Date.now();t.click()};
   box.querySelector('[data-gal]').onclick=e=>{e.preventDefault();e.stopPropagation();const t=document.createElement('input');t.type='file';t.accept=ac.includes('pdf')?ac:'image/*';if(inp.multiple)t.multiple=true;t.style.display='none';document.body.appendChild(t);t.onchange=()=>{if(t.files.length)passa(inp,inp.multiple?t.files:[t.files[0]]);t.remove()};t.click()};
   if(escondido){lb.style.display=lb.style.display||'';lb.insertAdjacentElement('afterend',box);if(peq){const r=lb.parentElement;if(r&&r.classList.contains('row'))r.style.flexWrap='wrap'}}
   else inp.insertAdjacentElement('afterend',box)}
