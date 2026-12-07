@@ -469,18 +469,18 @@ const Client={me:null,ks:[],ups:[],
   ${libera?'':`<section class="card"><h2>Envio da semana</h2><div class="note n-amb">🔒 ${showVist?'Termine as 10 fotos da vistoria (acima) para liberar os envios semanais.':'Os envios semanais começam depois do contrato assinado e da vistoria do carro.'}</div></section>`}<section class="card" style="${libera?'':'display:none'}"><h2>Envio da semana${cy?' · dia '+fd(cy):''}</h2><p class="sub">Toda semana, no dia do pagamento, envie <b>o comprovante do aluguel</b> e <b>a foto do painel</b> mostrando a quilometragem total.</p>
    <div class="row" style="margin:6px 0 10px"><span class="tag ${pagS?'t-ok':'t-amb'}">Comprovante: ${pagS?'enviado':'pendente'}</span><span class="tag ${odoS?'t-ok':'t-amb'}">Odômetro: ${odoS?'enviado':'pendente'}</span></div>
    ${pagS&&odoS?`<div class="note n-ok">Envio desta semana completo. Obrigado!</div>`:`<form id="wkf" class="grid">
-   ${pagS?'':`<label>Valor pago (R$)<input name="v" type="number" step="any" inputmode="decimal" value="${esc(k.valor||'')}" required></label><label>Data do pagamento<input name="d" type="date" value="${TODAY}" required></label>
+   ${pagS?'':`<label>Valor pago (R$)<input name="v" type="text" inputmode="decimal" value="${esc(k.valor||'')}" placeholder="ex.: 700,00" required></label><label>Data do pagamento<input name="d" type="date" value="${TODAY}" required></label>
    <label class="full">🧾 Foto ou PDF do comprovante de pagamento<input name="f" type="file" accept="image/*,application/pdf" required></label>`}
-   ${odoS?'':`<label>📷 Foto do painel (odômetro)<input name="fo" type="file" accept="image/*" required></label><label>✍️ Escreva aqui o km que aparece na foto<input name="km" type="number" inputmode="numeric" placeholder="ex.: 85432" required></label>`}
+   ${odoS?'':`<label>📷 Foto do painel (odômetro)<input name="fo" type="file" accept="image/*" required></label><label>✍️ Escreva aqui o km que aparece na foto<input name="km" type="text" inputmode="numeric" placeholder="ex.: 85432" required></label>`}
    <button class="pri full">Enviar ${!pagS&&!odoS?'comprovante + odômetro':!pagS?'comprovante':'odômetro'}</button></form>`}</section>`}
   ${done?docsCard:''}
   <section class="card"><h2>Meus envios</h2>${U.length?`<ul class="list">${U.slice(0,40).map(u=>`<li><div class="row" style="flex-wrap:nowrap;align-items:flex-start">${isImg(u.caminho)&&sig(u.caminho)?`<img class="thumb" src="${esc(sig(u.caminho))}" alt="">`:'<span class="filebox">PDF</span>'}<div><b>${esc(TIPOS[u.tipo]||u.tipo)}${u.angulo?' · '+esc(u.angulo):''}</b><div class="sub">${fdt(u.criado_em)}${u.valor?' · '+brl(u.valor):''}${u.km?' · '+kmf(u.km):''}</div>${u.status==='Recusado'&&u.motivo?`<div class="sub" style="color:var(--red)">Motivo: ${esc(u.motivo)}</div>`:''}</div></div><div class="row">${stTag(u.status)}<button class="sm" data-open="${esc(u.caminho)}">Ver</button></div></li>`).join('')}</ul>`:'<p class="sub">Nada enviado ainda.</p>'}</section>
   ${C.WHATSAPP&&!C.WHATSAPP.includes('DDD')?`<a class="btn" style="width:100%" href="https://wa.me/${esc(C.WHATSAPP)}" target="_blank" rel="noopener">Falar com a UKA no WhatsApp</a>`:''}`;
   if(showFim)modal(`<h2>🎉 Tudo enviado!</h2><p>Obrigado! Recebemos seus documentos e as 10 fotos do carro.</p><p>Toque abaixo para avisar a UKA que você terminou. Ela confere e libera.</p>${waBtn}<button style="width:100%;margin-top:8px" data-close>Fechar</button>`);
   else if(showWelcome)modal(`<h2>Bem-vindo(a) à UKA RENTALS! 🚗</h2><p>Para alugar o carro, o primeiro passo é enviar seus documentos:</p><ul style="padding-left:20px;margin:6px 0 12px">${DOCS.filter(x=>x.req).map(x=>`<li><b>${esc(x.t)}</b></li>`).join('')}<li><b>Seus dados para o contrato</b> (estado civil, profissão e contato de emergência)</li></ul><p class="sub">Leva uns 5 minutos. Depois que a UKA aprovar, o contrato chega pronto aqui no app para você conferir e assinar.</p><button class="pri" style="width:100%" data-close data-godocs>Começar agora</button><button style="width:100%;margin-top:8px" data-close>Depois</button>`);
-  const wk=$('#wkf');if(wk)wk.onsubmit=async e=>{e.preventDefault();const f=e.target,bt=f.querySelector('button');bt.disabled=true;let ok=true;
-   if(f.f)ok=await this.send('pagamento',f.f.files[0],{valor:+f.v.value,data:f.d.value},null,true);
-   if(ok&&f.fo)ok=await this.send('odometro',f.fo.files[0],{km:+f.km.value,data:TODAY},null,true);
+  const wk=$('#wkf');if(wk)wk.onsubmit=async e=>{e.preventDefault();const f=e.target,bt=f.querySelector('button.pri')||f.querySelector('button');const kmN=f.km?+String(f.km.value).replace(/\D/g,''):0;if(f.km&&!kmN){toast('Escreva o km do painel (só números).');return}const vN=f.v?(s=>{s=String(s).trim();return +(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s).replace(/[^\d.]/g,'')||0})(f.v.value):0;bt.disabled=true;let ok=true;
+   if(f.f)ok=await this.send('pagamento',f.f.files[0],{valor:vN,data:f.d.value},null,true);
+   if(ok&&f.fo)ok=await this.send('odometro',f.fo.files[0],{km:kmN,data:TODAY},null,true);
    bt.disabled=false;if(ok){toast('Enviado! A UKA vai conferir.');await this.load();this.render()}};
  },
  async send(tipo,file,extra={},btn,quiet){if(!file){toast('Escolha o arquivo.');return false}if(file.size>20*1024*1024){toast('Arquivo muito grande (máx. 20 MB).');return false}
@@ -913,5 +913,24 @@ document.addEventListener('change',e=>{const t=e.target;if(Admin.on&&t.dataset&&
 }
 </script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('#pane td:not([data-l])')){const t=c.closest('table');if(!t||!t.tHead){c.dataset.l='';continue}let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan||1;const h=t.tHead.rows[0]&&t.tHead.rows[0].cells[i];c.dataset.l=h?h.textContent.trim():''}}).observe(document.documentElement,{childList:true,subtree:true})</script>
+<script>
+/* Fotos: em todo envio de foto (sem câmera obrigatória) mostra duas opções — 📷 Tirar foto agora e 🖼️ Escolher da galeria.
+   No Android novo, o seletor de fotos não oferece a câmera; por isso o botão de câmera usa um campo próprio com capture. */
+(function(){
+ const toque=()=>matchMedia('(pointer:coarse)').matches||/android|iphone|ipad/i.test(navigator.userAgent);
+ const css=document.createElement('style');css.textContent='.duas{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.duas button{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--bg2,#f3f3f3);color:inherit;font:inherit;cursor:pointer}.duas.c button{min-height:32px;padding:0 9px;font-size:13px}';document.head.appendChild(css);
+ function passa(orig,files){try{const dt=new DataTransfer();[...files].forEach(f=>dt.items.add(f));orig.files=dt.files;orig.dispatchEvent(new Event('change',{bubbles:true}));orig.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){alert('Não consegui usar a foto: '+(e.message||e))}}
+ function prepara(inp){if(inp.__duas)return;inp.__duas=1;const ac=inp.getAttribute('accept')||'';if(!/image/.test(ac)||inp.hasAttribute('capture')||/json/.test(ac))return;
+  const lb=inp.closest('label');const escondido=lb&&getComputedStyle(inp).opacity==='0';const peq=!!(lb&&lb.classList.contains('sm'));
+  const box=document.createElement('div');box.className='duas'+(peq?' c':'');
+  box.innerHTML=peq?'<button type="button" data-cam>📷 Câmera</button><button type="button" data-gal>🖼️ Galeria</button>':'<button type="button" data-cam>📷 Tirar foto agora</button><button type="button" data-gal>🖼️ Escolher da galeria</button>';
+  box.querySelector('[data-cam]').onclick=e=>{e.preventDefault();e.stopPropagation();const t=document.createElement('input');t.type='file';t.accept='image/*';t.setAttribute('capture','environment');t.style.display='none';document.body.appendChild(t);t.onchange=()=>{if(t.files.length)passa(inp,t.files);t.remove()};t.click()};
+  box.querySelector('[data-gal]').onclick=e=>{e.preventDefault();e.stopPropagation();const t=document.createElement('input');t.type='file';t.accept=ac.includes('pdf')?ac:'image/*';if(inp.multiple)t.multiple=true;t.style.display='none';document.body.appendChild(t);t.onchange=()=>{if(t.files.length)passa(inp,inp.multiple?t.files:[t.files[0]]);t.remove()};t.click()};
+  if(escondido){lb.style.display=lb.style.display||'';lb.insertAdjacentElement('afterend',box);if(peq){const r=lb.parentElement;if(r&&r.classList.contains('row'))r.style.flexWrap='wrap'}}
+  else inp.insertAdjacentElement('afterend',box)}
+ function varre(){if(!toque())return;document.querySelectorAll('input[type=file]').forEach(prepara)}
+ new MutationObserver(varre).observe(document.documentElement,{childList:true,subtree:true});varre();
+})();
+</script>
 </body>
 </html>
