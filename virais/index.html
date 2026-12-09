@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UKA AFILIADOS · Virais</title>
+<meta name="theme-color" content="#120d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Virais UKA">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* UKA AFILIADOS — assistir os virais de moto do dia e anotar o que mudar nos vídeos. Tela escura do TikTok, rosa de destaque. */
+:root{--bg:#120d14;--card:#1d1620;--card2:#2a2030;--line:#3b2d42;--ink:#fbf4fb;--mut:#bba9c2;--pink:#ff3b7f;--cy:#25f4ee;--grn:#4fd18b;--red:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 75%,#120d1400);padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+.brand{font-weight:800;letter-spacing:.12em;font-size:15px;color:var(--pink)}
+.lbl{color:var(--mut);font-size:13px}
+main{padding:0 14px 40px;max-width:760px;margin:0 auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip.on{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:14px}
+.card.vista{opacity:.8}
+.tt{font-weight:700;font-size:17px;line-height:1.25}
+.why{background:var(--card2);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:15px}
+.player{position:relative;width:100%;max-width:340px;margin:8px auto;aspect-ratio:9/16;max-height:78vh;border-radius:16px;overflow:hidden;background:#000}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);padding:20px}
+.ph button{background:var(--pink);border:0;color:#fff;border-radius:999px;padding:14px 22px;font-weight:700;font-size:17px;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card2);text-decoration:none;color:var(--ink);cursor:pointer}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.ck input{width:22px;height:22px;accent-color:var(--pink)}
+textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;resize:vertical}
+textarea:focus,.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.plano{border-color:var(--cy)}
+.ok{color:var(--grn)}.neg{color:var(--red)}
+.login{max-width:380px;margin:12vh auto;padding:0 18px;text-align:center}
+.login input{width:100%;min-height:48px;margin:6px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px}
+.login .btn{width:100%;background:var(--pink);border-color:var(--pink);color:#fff;font-weight:700;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:14px;z-index:9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="login"><div class="brand">UKA AFILIADOS</div><p class="lbl">Carregando os virais…</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../config.js"></script>
+<script>
+{
+const C=window.UKA_CONFIG||window.CONFIG||{};
+const sb=(window.supabase&&C.SUPABASE_URL)?supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=v=>(+v).toLocaleString('pt-BR');
+const vidId=l=>(String(l||'').match(/video\/(\d+)/)||[])[1]||'';
+const flag=p=>{p=String(p||'').toLowerCase();return p.startsWith('bra')?'🇧🇷':p.startsWith('eua')||p==='us'?'🇺🇸':p.startsWith('aus')?'🇦🇺':p.startsWith('pol')?'🇵🇱':p.startsWith('indo')?'🇮🇩':p.startsWith('esp')?'🇪🇸':p.startsWith('port')?'🇵🇹':'🌍'};
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2500)};
+let V=[],F='10';
+
+function loginView(msg){app.innerHTML=`<div class="login"><div class="brand">UKA AFILIADOS</div><p class="lbl">Virais de moto para estudar</p>
+ <form id="lf"><input type="email" name="em" placeholder="E-mail" autocomplete="email" required><input type="password" name="pw" placeholder="Senha" autocomplete="current-password" required><button class="btn">Entrar</button>
+ <p class="lbl">Use o mesmo e-mail e senha do app UKA RENTALS.</p>${msg?`<p class="neg">${esc(msg)}</p>`:''}</form></div>`;
+ document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const f=e.target;const{error}=await sb.auth.signInWithPassword({email:f.em.value.trim(),password:f.pw.value});if(error)return loginView('E-mail ou senha incorretos.');boot()}}
+
+async function load(){const r=await sb.from('afi_virais').select('id,link,titulo,pais,autor,views,curtidas,motivo,ideia,achado_em,nota,assistido').ilike('link','%tiktok.com%').order('achado_em',{ascending:false}).limit(60);if(r.error)throw r.error;V=r.data||[]}
+
+function card(v,i){const id=vidId(v.link);
+ return `<div class="card${v.assistido?' vista':''}" id="v-${esc(id)}"><div class="tt">${i+1}. ${flag(v.pais)} ${esc(v.titulo||'Vídeo')}</div>
+ <div class="lbl">${[v.autor,v.views?'👁 '+nf(v.views):'',v.curtidas?'❤️ '+nf(v.curtidas):'',v.achado_em?'achado '+new Date(v.achado_em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''].filter(Boolean).map(esc).join(' · ')}</div>
+ <div class="player" data-id="${esc(id)}"><div class="ph"><div><button data-play="${esc(id)}">▶️ Assistir</button><p class="lbl">O vídeo abre aqui mesmo</p></div></div></div>
+ ${v.motivo?`<div class="why">🔥 <b>Por que viralizou:</b> ${esc(v.motivo)}</div>`:''}
+ <label class="ck"><input type="checkbox" data-vass="${v.id}" ${v.assistido?'checked':''}> Já assisti</label>
+ <textarea data-vnota="${v.id}" rows="3" placeholder="✏️ O que vou mudar no meu vídeo por causa deste? (gancho no 1º segundo, texto na tela, duração, música…)">${esc(v.nota||'')}</textarea>
+ <div class="row" style="margin-top:8px"><a class="btn" href="${esc(v.link)}" target="_blank" rel="noopener">Abrir no TikTok ↗</a></div></div>`}
+
+function render(){let L=V;if(F==='nao')L=V.filter(v=>!v.assistido);L=L.slice(0,F==='10'?10:30);
+ const notas=V.filter(v=>v.nota&&v.nota.trim());
+ app.innerHTML=`<div class="top"><div class="brand">UKA AFILIADOS · VIRAIS</div><div class="lbl">Assista, marque ✅ e anote o que mudar. Chegam 10 novos todo dia.</div>
+ <div class="chips">${[['10','Últimos 10'],['nao','Não assistidos ('+V.filter(v=>!v.assistido).length+')'],['30','Últimos 30']].map(([k,t])=>`<button class="chip${F===k?' on':''}" data-f="${k}">${t}</button>`).join('')}</div></div>
+ <main>${notas.length?`<div class="card plano"><b>📝 Meu plano de mudanças (${notas.length})</b>${notas.slice(0,15).map(v=>`<div style="margin-top:6px">• ${esc(v.nota)} <span class="lbl">— ${esc(v.titulo||'vídeo')}</span></div>`).join('')}</div>`:''}
+ ${L.length?L.map(card).join(''):'<div class="card lbl">Nenhum vídeo aqui. O agente traz 10 novos todo dia de manhã.</div>'}</main>`;
+ const h=location.hash.slice(1);if(h){const el=document.getElementById(h);if(el){el.scrollIntoView();play(h.replace('v-',''))}}}
+
+function play(id){const box=document.querySelector(`.player[data-id="${id}"]`);if(!box||box.querySelector('iframe'))return;
+ document.querySelectorAll('.player iframe').forEach(f=>{const b=f.parentElement;b.innerHTML=`<div class="ph"><div><button data-play="${b.dataset.id}">▶️ Assistir</button></div></div>`});
+ box.innerHTML=`<iframe src="https://www.tiktok.com/embed/v2/${id}?autoplay=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`}
+
+document.addEventListener('click',e=>{const p=e.target.closest('[data-play]');if(p){play(p.dataset.play);return}
+ const f=e.target.closest('[data-f]');if(f){F=f.dataset.f;history.replaceState(null,'',location.pathname);render();window.scrollTo(0,0)}});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.dataset.vass){const v=V.find(x=>x.id==t.dataset.vass);if(v)v.assistido=t.checked;const{error}=await sb.from('afi_virais').update({assistido:t.checked}).eq('id',t.dataset.vass);if(error)toast('Erro ao salvar');else toast(t.checked?'✅ Marcado':'Desmarcado');t.closest('.card').classList.toggle('vista',t.checked);return}
+ if(t.dataset.vnota){const v=V.find(x=>x.id==t.dataset.vnota);if(v)v.nota=t.value;const{error}=await sb.from('afi_virais').update({nota:t.value}).eq('id',t.dataset.vnota);toast(error?'Erro ao salvar':'Anotado ✍️')}});
+
+async function boot(){if(!sb){app.innerHTML='<div class="login"><p class="neg">Não consegui carregar a configuração.</p></div>';return}
+ const{data:{session}}=await sb.auth.getSession();if(!session)return loginView();
+ try{await load()}catch(e){app.innerHTML=`<div class="login"><p class="neg">Não consegui carregar os virais (${esc(e.message||e)}).</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>`;return}
+ if(!V.length){app.innerHTML='<div class="login"><div class="brand">UKA AFILIADOS</div><p class="lbl">Nenhum viral ainda (ou esta conta não é a do dono).</p></div>';return}
+ render()}
+boot();
+}
+</script>
+</body>
+</html>
